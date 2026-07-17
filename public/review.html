@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ledger — Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f7f5f1;color:#1c1b18;font-family:'Instrument Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  .tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  a{color:#2f6d8c;text-decoration:none}
+  a:hover{color:#245670}
+  .navitem{cursor:pointer}
+  .navitem:hover{background:#efece6}
+  .rvwrow:hover{background:#faf8f4}
+  .chip{cursor:pointer;transition:background .12s ease,border-color .12s ease}
+  .seg{cursor:pointer;transition:background .12s ease,color .12s ease;border:none}
+  button{font-family:inherit}
+  input,select{font-family:inherit}
+  select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'><path d='M1 1l4 4 4-4' stroke='%239c968a' stroke-width='1.5' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;padding-right:22px!important}
+  table{border-collapse:collapse;width:100%}
+  .fadein{animation:fi .25s ease}
+  @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:.85}}
+  .skel{background:#ece8e0;border-radius:5px;animation:pulse 1.4s ease-in-out infinite}
+  @media (max-width:760px){
+    .rail{position:static!important;width:100%!important;height:auto!important;flex-direction:row!important;flex-wrap:wrap;gap:8px}
+    .rail nav{flex-direction:row!important;flex-wrap:wrap}
+    .rail .railfoot{display:none}
+    .shell{flex-direction:column!important}
+    main{padding:20px!important}
+    .headline{font-size:36px!important}
+    .rvwgrid{grid-template-columns:1fr 96px 140px!important}
+    .rvwgrid .rvwhide{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="shell" style="display:flex;min-height:100vh;background:#f7f5f1">
+
+  <!-- LEFT RAIL -->
+  <aside class="rail" style="width:236px;flex:none;background:#f2efe9;border-right:1px solid #e4e0d8;display:flex;flex-direction:column;padding:22px 16px 18px;position:sticky;top:0;height:100vh">
+    <div style="display:flex;align-items:center;gap:9px;padding:0 8px 22px">
+      <div style="width:22px;height:22px;border-radius:6px;background:#1c1b18;display:flex;align-items:center;justify-content:center">
+        <div style="width:9px;height:9px;border-radius:2px;background:#f2efe9"></div>
+      </div>
+      <span style="font-weight:600;font-size:15px;letter-spacing:-0.01em">Ledger</span>
+    </div>
+    <nav id="nav" style="display:flex;flex-direction:column;gap:2px"></nav>
+    <div class="railfoot" style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
+      <div class="navitem" data-href="/#settings" style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:8px;background:#eceee9;border:1px solid #dfe3da;font-size:12px;color:#5b6b52">
+        <span style="width:6px;height:6px;border-radius:50%;background:#5f8a4e"></span>Gmail connected
+      </div>
+      <div style="padding:2px 4px;font-size:11px;line-height:1.5;color:#8a8578">
+        Runs locally on this machine · <span class="navitem" data-href="/#settings" style="color:#2f6d8c;cursor:pointer">data never leaves it</span>
+      </div>
+    </div>
+  </aside>
+
+  <main style="flex:1;min-width:0;padding:34px 46px 60px;max-width:1060px">
+
+    <!-- ===== REVIEW ===== -->
+    <section id="review">
+      <div style="font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#9c968a;margin-bottom:14px">Review</div>
+
+      <div style="margin-bottom:8px">
+        <span class="tnum headline" id="rvHeadline" style="font-size:56px;font-weight:700;letter-spacing:-0.03em;line-height:1">—</span>
+        <div style="margin-top:14px;font-size:14px;color:#8a8578;max-width:640px;line-height:1.5">
+          Corrections are sticky — fixing a merchant re-tags all of its transactions and pins that merchant for the future.
+        </div>
+      </div>
+
+      <div id="rvBody" style="margin-top:30px"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1c1b18;color:#f7f5f1;font-size:13px;font-weight:500;padding:11px 18px;border-radius:9px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:50"></div>
+
+<!-- New-category modal (duplicated from index.html — the two pages share no JS file; keep identical) -->
+<div id="catModal" style="display:none;position:fixed;inset:0;background:rgba(28,27,24,.32);align-items:center;justify-content:center;z-index:60">
+  <div style="background:#fff;border:1px solid #e4e0d8;border-radius:8px;padding:22px 24px;width:320px;max-width:90vw">
+    <div style="font-size:15px;font-weight:600;margin-bottom:16px">New category</div>
+    <input id="catModalName" placeholder="Category name" style="width:100%;font-size:14px;background:#f7f5f1;border:1px solid #e4e0d8;border-radius:7px;padding:9px 12px;margin-bottom:14px" />
+    <div id="catModalKind" style="display:inline-flex;background:#f2efe9;border:1px solid #e4e0d8;border-radius:10px;padding:3px;gap:2px;margin-bottom:20px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button id="catModalCancel" type="button" style="border:1px solid #e4e0d8;background:#f2efe9;color:#57534b;border-radius:7px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer">Cancel</button>
+      <button id="catModalCreate" type="button" style="border:none;background:#1c1b18;color:#fff;border-radius:7px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const inr = (paise) => {
+    const s = Math.abs(Math.round(paise / 100)).toString();
+    const last3 = s.slice(-3), rest = s.slice(0, -3);
+    const g = rest ? rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3 : last3;
+    return (paise < 0 ? '-₹' : '₹') + g;
+  };
+
+  const PALETTE = ['#3f7d94','#a8755a','#7c6f9e','#b58a4a','#5f6aa0','#9a6b7d','#5c8a86','#b5673a','#6b7f92','#4f8a4e'];
+  const FIXED = { 'Rent & Housing':'#6b7f92','Food & Dining':'#3f7d94','Shopping':'#a8755a','Bills & Utilities':'#7c6f9e',
+    'Groceries':'#b58a4a','Transport & Fuel':'#5f6aa0','Health & Medical':'#9a6b7d','Uncategorized':'#c3bdb1',
+    'Investments':'#4f8a4e','Salary':'#4f8a4e','Interest':'#5c8a86','Dividends':'#7c6f9e','Other Income':'#6b7f92','Refunds & Cashback':'#b58a4a' };
+  function colorOf(name) {
+    if (FIXED[name]) return FIXED[name];
+    let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return PALETTE[h % PALETTE.length];
+  }
+
+  // Friendly names for account ids ('kotak-4904' -> 'Kotak ···4904').
+  function accountLabel(a) {
+    const fixed = { 'sbi-cc': 'SBI Card', 'sbi-savings': 'SBI Savings', 'sbm-card': 'SBM / Niyo Card', 'sbm-savings': 'SBM Savings', 'kotak-bank': 'Kotak Bank' };
+    if (!a) return '';
+    if (fixed[a]) return fixed[a];
+    const m = a.match(/^([a-z]+)-(\d{4})$/i);
+    return m ? m[1][0].toUpperCase() + m[1].slice(1) + ' ···' + m[2] : a;
+  }
+
+  // merchant/merchant_raw come from bank statements verbatim (slashes, asterisks, quotes) and land in innerHTML — escape before inserting.
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  const NAV = [
+    { screen: 'overview', label: 'Overview', href: '/#overview' },
+    { screen: 'categories', label: 'Categories', href: '/#categories' },
+    { screen: 'transactions', label: 'Transactions', href: '/#transactions' },
+    { screen: 'review', label: 'Review', badgeKey: true },
+    { screen: 'settings', label: 'Settings', href: '/#settings' },
+  ];
+  let queue = [];
+  let catList = [];
+  let sort = 'amount'; // 'amount' | 'date'
+  let loaded = false;
+
+  function renderNav() {
+    const count = queue.length;
+    $('nav').innerHTML = NAV.map((it) => {
+      const active = it.screen === 'review';
+      const dot = active ? 'background:#1c1b18;border:none' : 'background:transparent;border:1.5px solid #b4ad9f';
+      const badge = it.badgeKey && count ? `<span class="tnum" style="min-width:20px;text-align:center;font-size:11px;font-weight:700;color:#fff;background:#c0524a;border-radius:9px;padding:2px 7px">${count}</span>` : '';
+      return `<div class="navitem" ${it.href ? `data-href="${it.href}"` : ''}
+        style="display:flex;align-items:center;justify-content:space-between;gap:11px;padding:9px 11px;border-radius:8px;font-size:14px;background:${active ? '#e6e1d8' : 'transparent'};font-weight:${active ? 600 : 500};color:${active ? '#1c1b18' : '#57534b'}">
+        <span style="display:flex;align-items:center;gap:11px"><span style="width:7px;height:7px;border-radius:50%;${dot}"></span>${it.label}</span>${badge}</div>`;
+    }).join('');
+  }
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-href]');
+    if (!el) return;
+    location.href = el.dataset.href;
+  });
+
+  function renderLoading() {
+    $('rvHeadline').textContent = '—';
+    $('rvBody').innerHTML =
+      `<div style="background:#fff;border:1px solid #e4e0d8;border-radius:8px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 130px 90px 150px 110px 190px;gap:14px;padding:11px 18px;background:#f2efe9;border-bottom:1px solid #e4e0d8">
+          <div class="skel" style="height:11px;width:60%"></div><div class="skel" style="height:11px;width:60%"></div><div class="skel" style="height:11px;width:60%"></div><div class="skel" style="height:11px;width:60%"></div><div class="skel" style="height:11px;width:60%"></div><div class="skel" style="height:11px;width:60%"></div>
+        </div>
+        ${[0,1,2,3,4].map(() => `<div style="display:grid;grid-template-columns:1fr 130px 90px 150px 110px 190px;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid #f0ece4">
+          <div class="skel" style="height:14px;width:70%"></div><div class="skel" style="height:14px;width:80px"></div><div class="skel" style="height:14px;width:50px"></div><div class="skel" style="height:20px;width:100px;border-radius:20px"></div><div class="skel" style="height:14px;width:60px;margin-left:auto"></div><div class="skel" style="height:28px;width:100%;border-radius:6px"></div>
+        </div>`).join('')}
+      </div>`;
+  }
+
+  function renderEmpty() {
+    $('rvHeadline').textContent = '0 to review';
+    $('rvBody').innerHTML =
+      `<div style="background:#fff;border:1px solid #e4e0d8;border-radius:8px;padding:60px 20px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">
+        <svg width="120" height="80" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="14" width="92" height="58" rx="8" stroke="#dfe3da" stroke-width="2"/>
+          <path d="M28 40h64" stroke="#dfe3da" stroke-width="2" stroke-linecap="round"/>
+          <path d="M28 52h40" stroke="#dfe3da" stroke-width="2" stroke-linecap="round"/>
+          <path d="M40 40 L54 54 L82 26" stroke="#5f8a4e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div style="font-size:15px;font-weight:600;color:#1c1b18">Nothing to review</div>
+        <div style="font-size:13.5px;color:#8a8578">Every transaction is categorized.</div>
+      </div>`;
+  }
+
+  function sortedQueue() {
+    const arr = queue.slice();
+    if (sort === 'amount') arr.sort((a, b) => b.amount_paise - a.amount_paise);
+    else arr.sort((a, b) => b.txn_ts - a.txn_ts);
+    return arr;
+  }
+
+  function renderQueue() {
+    const n = queue.length;
+    $('rvHeadline').textContent = n + (n === 1 ? ' to review' : ' to review');
+    const opts = catList.map((c) => `<option value="${c.id}">${c.name}</option>`).join('')
+      + '<option value="__new__">＋ New category…</option>'
+      + '<optgroup label="Exclude from spend"><option value="__exclude_transfer__">Internal transfer</option><option value="__exclude_failed__">Failed / reversed</option></optgroup>';
+    const rows = sortedQueue();
+    $('rvBody').innerHTML =
+      `<div style="background:#fff;border:1px solid #e4e0d8;border-radius:8px;overflow:hidden">
+        <div class="rvwgrid" style="display:grid;grid-template-columns:1fr 130px 90px 150px 110px 190px;gap:14px;padding:11px 18px;background:#f2efe9;border-bottom:1px solid #e4e0d8;font-size:11px;font-weight:600;letter-spacing:0.03em;text-transform:uppercase;color:#9c968a">
+          <span>Merchant</span><span class="rvwhide">Account</span><span class="rvwhide">Date</span><span class="rvwhide">Tag</span>
+          <span class="chip" onclick="toggleSort()" style="text-align:right;cursor:pointer" id="rvSortHdr"></span><span>Correct to</span>
+        </div>
+        <div id="rvRows">${rows.map(rowHtml).join('')}</div>
+      </div>`;
+    $('rvSortHdr').textContent = 'Amount ' + (sort === 'amount' ? '↓' : '');
+    document.querySelectorAll('[data-txid]').forEach((sel) => sel.addEventListener('change', (e) => handleReviewCatChange(sel, Number(sel.dataset.txid))));
+
+    function rowHtml(t, i) {
+      const date = new Date(t.txn_ts * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+      const catName = t.category || 'Uncategorized';
+      const confPct = t.confidence != null ? Math.round(t.confidence * 100) : null;
+      const confColor = confPct != null && confPct < 50 ? '#b5673a' : '#57534b';
+      const last = i === rows.length - 1;
+      return `<div class="rvwrow rvwgrid" style="display:grid;grid-template-columns:1fr 130px 90px 150px 110px 190px;gap:14px;align-items:center;padding:12px 18px;border-bottom:${last ? 'none' : '1px solid #f0ece4'}">
+        <div style="min-width:0" title="${esc(t.merchant_raw)}">
+          <div style="font-size:13.5px;font-weight:600;color:#2a2925;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(t.merchant)}</div>
+          <div style="font-size:11px;color:#9c968a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${esc(t.merchant_raw)}</div>
+        </div>
+        <span class="rvwhide" style="font-size:12.5px;color:#8a8578;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${accountLabel(t.account)}</span>
+        <span class="tnum rvwhide" style="font-size:12.5px;color:#9c968a">${date}</span>
+        <div class="rvwhide" style="min-width:0">
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;background:#f2efe9;border:1px solid #e4e0d8;color:${confColor};max-width:100%;overflow:hidden">
+            <span style="width:7px;height:7px;border-radius:2px;flex:none;background:${colorOf(catName)}"></span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${catName}${confPct != null ? ' · ' + confPct + '%' : ''}</span>
+          </span>
+        </div>
+        <span class="tnum" style="text-align:right;font-size:14px;font-weight:700;color:#1c1b18">${inr(t.amount_paise)}</span>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <select data-txid="${t.id}" style="flex:1;min-width:0;font-size:12.5px;color:#41403b;background:#f7f5f1;border:1px solid #e4e0d8;border-radius:6px;padding:6px 6px;cursor:pointer">
+            <option value="" selected disabled>Choose category…</option>${opts}
+          </select>
+        </div>
+      </div>`;
+    }
+  }
+
+  function toggleSort() { sort = sort === 'amount' ? 'date' : 'amount'; renderQueue(); }
+
+  // ---------- new-category modal (duplicated from index.html — keep identical) ----------
+  const MODAL_KINDS = [
+    { key: 'expense', label: 'Expense' },
+    { key: 'investment', label: 'Investment' },
+    { key: 'income', label: 'Income' },
+  ];
+  let modalKind = 'expense';
+  let modalResolve = null; // pending Promise resolver while the modal is open
+  function renderModalKinds() {
+    $('catModalKind').innerHTML = MODAL_KINDS.map((k) => {
+      const active = modalKind === k.key;
+      return `<button type="button" class="seg" data-kind="${k.key}" style="background:${active ? '#1c1b18' : 'transparent'};color:${active ? '#fff' : '#57534b'};font-weight:${active ? 600 : 500};font-size:13px;padding:7px 14px;border-radius:7px">${k.label}</button>`;
+    }).join('');
+    $('catModalKind').querySelectorAll('[data-kind]').forEach((b) =>
+      b.addEventListener('click', () => { modalKind = b.dataset.kind; renderModalKinds(); }));
+  }
+  // Resolves with the created {id,name,kind} category, or null if cancelled.
+  function openCatModal(presetKind) {
+    return new Promise((resolve) => {
+      modalKind = presetKind || 'expense';
+      renderModalKinds();
+      $('catModalName').value = '';
+      $('catModal').style.display = 'flex';
+      modalResolve = resolve;
+      setTimeout(() => $('catModalName').focus(), 0);
+    });
+  }
+  function closeCatModal(result) {
+    $('catModal').style.display = 'none';
+    const resolve = modalResolve; modalResolve = null;
+    if (resolve) resolve(result);
+  }
+  async function submitCatModal() {
+    const name = $('catModalName').value.trim(); if (!name) return;
+    const { category } = await fetch('/api/categories', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, kind: modalKind }) }).then((r) => r.json());
+    closeCatModal(category);
+  }
+  $('catModalCancel').addEventListener('click', () => closeCatModal(null));
+  $('catModal').addEventListener('click', (e) => { if (e.target.id === 'catModal') closeCatModal(null); }); // overlay click
+  $('catModalCreate').addEventListener('click', submitCatModal);
+  $('catModalName').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitCatModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('catModal').style.display !== 'none') closeCatModal(null); });
+
+  function renderAll() {
+    renderNav();
+    if (!loaded) { renderLoading(); return; }
+    if (!queue.length) { renderEmpty(); return; }
+    renderQueue();
+  }
+
+  async function load() {
+    renderAll();
+    const [r, c] = await Promise.all([
+      fetch('/api/review?limit=500').then((x) => x.json()),
+      fetch('/api/categories').then((x) => x.json()),
+    ]);
+    queue = r.queue || [];
+    catList = c.categories || [];
+    loaded = true;
+    renderAll();
+  }
+
+  async function correct(txnId, categoryId) {
+    if (!categoryId) return;
+    const c = catList.find((x) => String(x.id) === String(categoryId));
+    if (!c) return;
+    await fetch('/api/correct', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txnId, categoryId: Number(categoryId) }) });
+    queue = queue.filter((t) => t.id !== txnId);
+    showToast('Recategorized → ' + c.name + ' · similar merchants will follow');
+    renderAll();
+  }
+  async function handleReviewCatChange(sel, txnId) {
+    if (sel.value === '__exclude_transfer__' || sel.value === '__exclude_failed__') {
+      excludeTxn(sel, txnId, sel.value === '__exclude_transfer__' ? 'transfer' : 'failed');
+      return;
+    }
+    if (sel.value !== '__new__') { correct(txnId, sel.value); return; }
+    const row = queue.find((t) => t.id === txnId);
+    const category = await openCatModal(row && row.direction === 'credit' ? 'income' : 'expense');
+    if (!category) { sel.value = ''; return; } // cancelled — back to the "Choose category…" placeholder
+    await fetch('/api/correct', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txnId, categoryId: category.id }) });
+    queue = queue.filter((t) => t.id !== txnId);
+    showToast('Created ' + category.name + ' · recategorized — similar merchants will follow');
+    const { categories } = await fetch('/api/categories').then((r) => r.json()); catList = categories; // refresh so remaining rows' dropdowns include it
+    renderAll();
+  }
+  async function excludeTxn(sel, txnId, reason) {
+    try {
+      const res = await fetch('/api/exclude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txnId, reason }) });
+      if (!res.ok) throw new Error('exclude failed');
+      queue = queue.filter((t) => t.id !== txnId);
+      showToast(reason === 'transfer' ? 'Excluded as internal transfer — removed from all totals' : 'Excluded as failed / reversed — removed from all totals');
+      renderAll();
+    } catch (e) {
+      showToast('Could not exclude — try again');
+      sel.value = ''; // back to the "Choose category…" placeholder
+    }
+  }
+
+  let toastTimer;
+  function showToast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; t.className = 'fadein'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600); }
+
+  load();
+</script>
+</body>
+</html>

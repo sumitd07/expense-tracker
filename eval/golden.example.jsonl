@@ -1,0 +1,3 @@
+{"merchant_raw": "SWIGGY*ORDER", "amount_paise": 45600, "txn_ts": 1767206400, "account": "hdfc-cc", "golden_category": "Food & Dining"}
+{"merchant_raw": "RAZORPAY*URBANCOMPANY", "amount_paise": 129900, "txn_ts": 1767292800, "account": "hdfc-cc", "golden_category": "Home Services"}
+{"merchant_raw": "NEFT-RENT-JULY", "amount_paise": 3500000, "txn_ts": 1767379200, "account": "sbi-savings", "golden_category": "Rent"}

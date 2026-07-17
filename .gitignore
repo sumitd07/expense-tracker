@@ -1,0 +1,13 @@
+expenses.db
+.env
+eval/golden.jsonl
+eval/golden.candidates.jsonl
+node_modules/
+
+# Private working logs — anonymized public copies live in docs/
+PROGRESS.md
+CHALLENGES_LOG.md
+LEARNING_LOG.md
+DESIGN_REQUIREMENTS.md
+TECH_SPEC_FEEDBACK_LOOP.md
+HANDOVER_OPUS.md
